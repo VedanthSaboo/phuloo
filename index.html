@@ -1,0 +1,784 @@
+
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phuloo Phalo - Bespoke Gifting & Trousseau Packaging</title>
+    <meta name="description" content="Bespoke gifting and trousseau packaging from the royal city of Patiala. Wrapped in Love, Delivered with Elegance.">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Tailwind Custom Color Palette Configuration -->
+    <script>
+        tailwind.config = {
+          theme: {
+            extend: {
+              colors: {
+                'brand-primary': '#BE7D5D',       // Main accent (from palette #BE7D5D)
+                'brand-primary-hover': '#C88F73', // Lighter accent for hover (from palette #C88F73)
+                'brand-secondary': '#E0BBA8',     // Secondary accent (from palette #E0BBA8)
+                'brand-lightest': '#E4C3B1',      // Light accent (from palette #E4C3B1)
+                'brand-light-bg': '#FDF1E8',      // Very light background (from palette #FDF1E8)
+              }
+            }
+          }
+        }
+    </script>
+    
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Custom styles */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        /* Style for the sticky header */
+        #navbar {
+            transition: all 0.3s ease-in-out;
+        }
+        .navbar-scrolled {
+            background-color: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            backdrop-filter: blur(10px);
+        }
+        
+        /* Simple background video styling */
+        #hero-video {
+            object-fit: cover;
+            width: 100vw;
+            height: 100vh;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: -1;
+        }
+
+        /* Dropdown menu hover */
+        .dropdown:hover .dropdown-menu {
+            display: block;
+        }
+        .dropdown-menu {
+            display: none;
+            /* Add other styling as needed */
+        }
+
+        /* Smooth scroll polyfill for browsers that don't support it */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* --- Step 6: Gallery Styles --- */
+        /* Masonry-style column layout */
+        .gallery-grid {
+            column-count: 2;
+            column-gap: 1.5rem; /* gap-6 */
+        }
+        @media (min-width: 768px) { /* md: */
+            .gallery-grid {
+                column-count: 3;
+            }
+        }
+        @media (min-width: 1024px) { /* lg: */
+            .gallery-grid {
+                column-count: 4;
+            }
+        }
+        .gallery-item {
+            break-inside: avoid;
+            margin-bottom: 1.5rem; /* gap-6 */
+            transition: all 0.3s ease;
+        }
+
+        /* Filter button active state - UPDATED */
+        .filter-btn.active {
+            background-color: #BE7D5D; /* brand-primary */
+            color: white;
+            border-color: #BE7D5D; /* brand-primary */
+        }
+
+        /* Gallery item transition for filtering */
+        .gallery-item.hidden {
+            opacity: 0;
+            transform: scale(0.9);
+            /* We use JS to set display:none after animation, but this helps */
+        }
+        /* --- End Step 6 Styles --- */
+
+        /* --- Step 7: Form Styles --- */
+        /* Style for the form inputs */
+        .form-input, .form-textarea, .form-select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 0.375rem; /* rounded-md */
+            color: white;
+            transition: all 0.2s ease-in-out;
+        }
+        .form-input::placeholder, .form-textarea::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        .form-input:focus, .form-textarea:focus, .form-select:focus {
+            outline: none;
+            border-color: #FDF1E8; /* brand-light-bg */
+            background-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 0 2px #BE7D5D; /* brand-primary */
+        }
+        /* Fix for select arrow in dark bg */
+        .form-select {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 0.5rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }
+        .form-select option {
+            background-color: #374151; /* gray-700 */
+            color: white;
+        }
+        /* --- End Step 7 Styles --- */
+
+    </style>
+</head>
+<body class="bg-white text-gray-800 antialiased">
+
+    <!-- FR-1.1: STICKY NAVIGATION -->
+    <header id="navbar" class="fixed top-0 left-0 right-0 z-50 w-full text-white">
+        <nav class="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <!-- Logo -->
+            <a href="#" class="flex items-center space-x-2" aria-label="Phuloo Phalo - Home"> <!-- UPDATED: space-x-3 to space-x-2 -->
+                <!-- 
+                  Paths updated to your 'assets' folder.
+                  Replace 'logo-white.png' & 'logo-color.png' with your actual file names.
+                -->
+                <div class="flex-shrink-0">
+                    <img id="logo-white" src="assets/logo.png" alt="Phuloo Phalo Logo" class="h-10 w-auto block" onerror="this.src='https://placehold.co/50x50/FFFFFF/000000?text=Logo'; this.onerror=null;">
+                    <img id="logo-color" src="assets/logo.png" alt="Phuloo Phalo Logo" class="h-10 w-auto hidden" onerror="this.src='https://placehold.co/50x50/BE7D5D/FFFFFF?text=Logo'; this.onerror=null;">
+                </div>
+                <!-- 
+                  The text color will be 'text-white' by default and 'text-gray-800' 
+                  when 'navbar-scrolled' is added to the header.
+                -->
+                <span class="text-3xl font-bold tracking-tight">Phuloo Phalo</span>
+            </a>
+            
+            <!-- Navigation Links -->
+            <div class="hidden md:flex items-center space-x-8">
+                <!-- Dropdown example for Wedding Services -->
+                <div class="relative dropdown">
+                    <button class="hover:text-gray-300">Wedding Services</button>
+                    <div class="dropdown-menu absolute left-0 mt-2 w-48 bg-white text-gray-800 rounded-md shadow-lg py-1">
+                        <a href="#services" class="block px-4 py-2 text-sm hover:bg-gray-100">Mehandi & Sangeet</a>
+                        <a href="#services" class="block px-4 py-2 text-sm hover:bg-gray-100">Engagement & Cocktail</a>
+                        <a href="#services" class="block px-4 py-2 text-sm hover:bg-gray-100">Wedding & Trousseau</a>
+                    </div>
+                </div>
+                
+                <!-- Dropdown example for Occasions -->
+                <div class="relative dropdown">
+                    <button class="hover:text-gray-300">Occasions</button>
+                    <div class="dropdown-menu absolute left-0 mt-2 w-48 bg-white text-gray-800 rounded-md shadow-lg py-1">
+                        <a href="#services" class="block px-4 py-2 text-sm hover:bg-gray-100">Baby Showers</a>
+                        <a href="#services" class="block px-4 py-2 text-sm hover:bg-gray-100">Milestones</a>
+                        <a href="#products" class="block px-4 py-2 text-sm hover:bg-gray-100">Festive Gifting</a>
+                    </div>
+                </div>
+
+                <a href="#gallery" class="hover:text-gray-300">Gallery</a>
+                <a href="#story" class="hover:text-gray-300">Our Story</a>
+                
+                <!-- Primary CTA Button - UPDATED -->
+                <a href="#contact"
+                   class="bg-brand-primary text-white px-5 py-2.5 rounded-md text-sm font-medium hover:bg-brand-primary-hover transition-colors">
+                   Inquire Now
+                </a>
+            </div>
+            
+            <!-- Mobile Menu Button (Hamburger) -->
+            <div class="md:hidden">
+                <button id="mobile-menu-btn" class="text-white focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+                    </svg>
+                </button>
+            </div>
+        </nav>
+        
+        <!-- Mobile Menu (Hidden by default) - UPDATED -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white text-gray-800 shadow-lg">
+            <a href="#services" class="block px-5 py-3 hover:bg-gray-100">Wedding Services</a>
+            <a href="#services" class="block px-5 py-3 hover:bg-gray-100">Occasions</a>
+            <a href="#gallery" class="block px-5 py-3 hover:bg-gray-100">Gallery</a>
+            <a href="#story" class="block px-5 py-3 hover:bg-gray-100">Our Story</a>
+            <a href="#contact" class="block px-5 py-3 bg-brand-light-bg text-brand-primary font-medium hover:bg-brand-lightest">Inquire Now</a>
+        </div>
+    </header>
+
+    <main>
+        <!-- FR-1.2: HERO SECTION -->
+        <section id="home" class="relative h-screen flex items-center justify-center text-center text-white overflow-hidden">
+            <!-- Background Video (Muted, Autoplay, Loop) -->
+            <!-- Placeholder video - replace with your high-res video -->
+            <video id="hero-video" autoplay loop muted playsinline>
+                <!-- NOTE: Replace this with your actual video file -->
+                <source src="https://assets.mixkit.co/videos/preview/mixkit-woman-in-a-floral-dress-decorating-a-table-with-9154-large.mp4" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+            
+            <!-- Overlay -->
+            <div class="absolute inset-0 bg-black opacity-50"></div>
+            
+            <!-- Content - UPDATED -->
+            <div class="relative z-10 p-4">
+                <h1 class="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight mb-4" style="text-shadow: 2px 2px 8px rgba(0,0,0,0.6);">
+                    Wrapped in Love, Delivered with Elegance.
+                </h1>
+                <p class="text-lg md:text-xl lg:text-2xl max-w-3xl mx-auto mb-8" style="text-shadow: 1px 1px 4px rgba(0,0,0,0.7);">
+                    Bespoke gifting and trousseau packaging from the royal city of Patiala.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="#contact"
+                       class="bg-brand-primary text-white px-8 py-3 rounded-md text-lg font-medium hover:bg-brand-primary-hover transition-colors">
+                       Start Your Consultation
+                    </a>
+                    <a href="#gallery"
+                       class="bg-white text-gray-900 px-8 py-3 rounded-md text-lg font-medium hover:bg-gray-100 transition-colors">
+                       Explore Our Gallery
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- FR-1.3: SERVICES BY EVENT SECTION - UPDATED -->
+        <section id="services" class="py-20 md:py-28 bg-brand-light-bg">
+            <div class="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-3">Curated for Every Celebration</h2>
+                    <p class="text-lg text-gray-600 max-w-2xl mx-auto">From intimate ceremonies to grand weddings, we add a touch of heritage to your moments.</p>
+                </div>
+                
+                <!-- 4-Column Card Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <!-- Card 1 -->
+                    <div class="bg-white rounded-lg shadow-lg overflow-hidden transform hover:scale-105 transition-transform duration-300">
+                        <img src="https://placehold.co/600x400/D1C4E9/311B92?text=Mehandi+%26+Sangeet" alt="Mehandi & Sangeet Gifting" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-xl font-semibold mb-2">Mehandi & Sangeet</h3>
+                            <p class="text-gray-600 text-sm">Vibrant favors and welcome gifts that match the joy of the celebration.</p>
+                        </div>
+                    </div>
+                    <!-- Card 2 -->
+                    <div class="bg-white rounded-lg shadow-lg overflow-hidden transform hover:scale-105 transition-transform duration-300">
+                        <img src="https://placehold.co/600x400/C5CAE9/3F51B5?text=Engagement+%26+Cocktail" alt="Engagement & Cocktail Hampers" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-xl font-semibold mb-2">Engagement & Cocktail</h3>
+                            <p class="text-gray-600 text-sm">Elegant hampers and announcement boxes for your special first event.</p>
+                        </div>
+                    </div>
+                    <!-- Card 3 -->
+                    <div class="bg-white rounded-lg shadow-lg overflow-hidden transform hover:scale-105 transition-transform duration-300">
+                        <img src="https://placehold.co/600x400/B2EBF2/0097A7?text=Wedding+%26+Trousseau" alt="Wedding & Trousseau Packaging" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-xl font-semibold mb-2">Wedding & Trousseau</h3>
+                            <p class="text-gray-600 text-sm">Exquisite trousseau packing and room hampers that leave a lasting impression.</p>
+                        </div>
+                    </div>
+                    <!-- Card 4 -->
+                    <div class="bg-white rounded-lg shadow-lg overflow-hidden transform hover:scale-105 transition-transform duration-300">
+                        <img src="https://placehold.co/600x400/BCAAA4/5D4037?text=Receptions+%26+Milestones" alt="Reception & Milestone Gifts" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-xl font-semibold mb-2">Receptions & Milestones</h3>
+                            <p class="text-gray-600 text-sm">Celebrate anniversaries, baby showers, and more with our bespoke creations.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FR-1.4: BRAND STORY SECTION -->
+        <section id="story" class="py-20 md:py-28 bg-white">
+            <div class="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                    <!-- Left Column: Image Collage -->
+                    <div class="relative h-96">
+                        <!-- Placeholder images - replace with your own -->
+                        <img src="https://placehold.co/600x400/F8BBD0/880E4F?text=Patiala+Heritage" alt="Patiala Heritage Inspiration" class="absolute top-0 left-0 w-2/3 rounded-lg shadow-xl transform -rotate-6">
+                        <img src="https://placehold.co/400x400/E1BEE7/4A148C?text=Handcrafted+Detail" alt="Handcrafted Details" class="absolute bottom-0 right-0 w-1/2 rounded-lg shadow-xl border-4 border-white transform rotate-6">
+                    </div>
+                    
+                    <!-- Right Column: Text Content -->
+                    <div class="prose prose-lg max-w-none">
+                        <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+                            Our Heritage, Your Story
+                        </h2>
+                        <p class="text-gray-600">
+                            Born from the rich cultural tapestry of the Royal City of Patiala, Phuloo Phalo is a venture by Ekknaa Kandhhari. We are not just about packaging; we are about storytelling. 
+                        </p>
+                        <p class="text-gray-600">
+                            Our designs blend timeless tradition with modern elegance, ensuring every gift you give is not just an object, but a cherished memory. We believe in high-touch, personal service, working with you to bring your unique vision to life with handcrafted precision.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- FR-1.5: SIGNATURE PRODUCTS SECTION -->
+        <section id="products" class="py-20 md:py-28 bg-gray-50">
+            <div class="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-3">Explore Our Signature Styles</h2>
+                    <p class="text-lg text-gray-600 max-w-2xl mx-auto">High-quality materials and artistic flair in every piece.</p>
+                </div>
+                
+                <!-- 3-Column Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Item 1 -->
+                    <div class="text-center">
+                        <img src="https://placehold.co/600x600/D7CCC8/4E342E?text=Bespoke+Hampers" alt="Bespoke Hampers" class="w-full h-72 object-cover rounded-lg shadow-lg mb-4">
+                        <h3 class="text-xl font-semibold mb-1">Bespoke Hampers</h3>
+                        <p class="text-gray-600">Curated with premium products and personalized to your theme.</p>
+                    </div>
+                    <!-- Item 2 -->
+                    <div class="text-center">
+                        <img src="https://placehold.co/600x600/FFE0B2/E65100?text=Artistic+Wrapping" alt="Artistic Wrapping (Furoshiki)" class="w-full h-72 object-cover rounded-lg shadow-lg mb-4">
+                        <h3 class="text-xl font-semibold mb-1">Artistic Wrapping</h3>
+                        <p class="text-gray-600">From traditional Furoshiki to modern fabric wraps, we make the outside as special as the inside.</p>
+                    </div>
+                    <!-- Item 3 -->
+                    <div class="text-center">
+                        <img src="https://placehold.co/600x600/DCEDC8/33691E?text=Trays+%26+Platters" alt="Trays & Platters" class="w-full h-72 object-cover rounded-lg shadow-lg mb-4">
+                        <h3 class="text-xl font-semibold mb-1">Trays & Platters</h3>
+                        <p class="text-gray-600">Ornate and elegant trays for Shagan, engagements, and trousseau presentation.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FR-1.6: "HOW IT WORKS" (PROCESS SECTION) - UPDATED -->
+        <section id="process" class="py-20 md:py-28 bg-white">
+            <div class="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-3">Your Vision, Brought to Life</h2>
+                    <p class="text-lg text-gray-600 max-w-2xl mx-auto">Our simple, collaborative process ensures your gifts are perfect.</p>
+                </div>
+                
+                <!-- 3-Step Guide -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+                    <!-- Step 1 -->
+                    <div class="p-6">
+                        <div class="flex items-center justify-center h-16 w-16 bg-brand-lightest text-brand-primary rounded-full text-2xl font-bold mx-auto mb-4">1</div>
+                        <h3 class="text-xl font-semibold mb-2">Consult & Envision</h3>
+                        <p class="text-gray-600">We start with a personal consultation to understand your style, event, and budget.</p>
+                    </div>
+                    <!-- Step 2 -->
+                    <div class="p-6">
+                        <div class="flex items-center justify-center h-16 w-16 bg-brand-lightest text-brand-primary rounded-full text-2xl font-bold mx-auto mb-4">2</div>
+                        <h3 class="text-xl font-semibold mb-2">Curate & Design</h3>
+                        <p class="text-gray-600">Our team designs mockups and curates product options for your approval.</p>
+                    </div>
+                    <!-- Step 3 -->
+                    <div class="p-6">
+                        <div class="flex items-center justify-center h-16 w-16 bg-brand-lightest text-brand-primary rounded-full text-2xl font-bold mx-auto mb-4">3</div>
+                        <h3 class="text-xl font-semibold mb-2">Create & Deliver</h3>
+                        <p class="text-gray-600">We handcraft every piece with care and deliver it beautifully for your event.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FR-1.7: DYNAMIC GALLERY SECTION (STEP 6) - UPDATED -->
+        <section id="gallery" class="py-20 md:py-28 bg-brand-light-bg">
+            <div class="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-3">A Glimpse of Our Craft</h2>
+                    <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+                        Browse our portfolio. Use the filters to find inspiration for your event.
+                    </p>
+                </div>
+                
+                <!-- Filter Buttons -->
+                <div id="gallery-filters" class="flex flex-wrap justify-center gap-2 md:gap-4 mb-12">
+                                    </div>
+
+                <!-- Gallery Grid -->
+                <div id="gallery-grid" class="gallery-grid">
+                                            <p class="text-gray-600 text-center col-span-full">No gallery images have been uploaded yet. Please check back soon!</p>
+                    
+                                    </div>
+            </div>
+        </section>
+        <!-- END FR-1.7 -->
+
+        <!-- FR-1.8: CONTACT & INQUIRY FORM SECTION (STEP 7) - UPDATED -->
+        <section id="contact" class="py-20 md:py-28 bg-brand-primary text-white">
+            <div class="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold mb-3">Let's Create Your Unforgettable Moment</h2>
+                    <p class="text-lg text-gray-100 max-w-3xl mx-auto">
+                        Get in touch for a personal consultation. Fill out the form below or contact us directly.
+                    </p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-start">
+                    
+                    <!-- Left Column: Contact Details -->
+                    <div class="space-y-8">
+                        <div>
+                            <h3 class="text-2xl font-semibold mb-3">Contact Details</h3>
+                            <p class="text-lg text-gray-100 flex items-center mb-2">
+                                <svg class="w-5 h-5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C6.477 18 2 13.523 2 7.5V3z"></path></svg>
+                                <span>+91 81463 22218</span>
+                            </p>
+                            <p class="text-lg text-gray-100 flex items-center">
+                                <svg class="w-5 h-5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"></path><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"></path></svg>
+                                <span>ekknna@phuloophalo.com</span>
+                            </p>
+                        </div>
+                        
+                        <div>
+                            <h3 class="text-2xl font-semibold mb-4">Click to Chat</h3>
+                            <a href="https://wa.me/918146322218" target="_blank"
+                               class="inline-flex items-center bg-white text-brand-primary px-8 py-3 rounded-md text-lg font-medium hover:bg-brand-light-bg transition-colors shadow-lg">
+                                <svg class="w-6 h-6 mr-3" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12.04 2.01A10.02 10.02 0 002.02 12.03c0 3.2 1.5 6.02 3.82 7.82l-1.34 4.88 4.99-1.32a10.03 10.03 0 007.55 3.59h.01c5.51 0 9.98-4.47 9.98-9.98S17.55 2.01 12.04 2.01zM10.15 7.4c.15-.22.31-.23.46-.23.14 0 .28.01.4.01.17 0 .38.15.58.46l.16.28c.11.19.19.41.28.61.12.25.24.53.24.53s.06.13.09.24c.03.1.06.22.06.22s.01.07.03.17c.01.09.03.2.03.2s.01.12.01.12c0 .04.01.09.01.13 0 .04.01.08.01.08s.01.04.01.04c-.01.35-.09.68-.23.97-.13.29-.33.56-.58.8-.25.24-.53.45-.85.61-.31.16-1.12.5-1.38.56-.26.06-.51.1-.79.08-.28-.02-.75-.13-1.18-.31-.42-.18-1.03-.49-1.56-.89-.53-.4-1.06-.9-1.48-1.48-.42-.58-.73-1.25-.89-1.56-.18-.43-.29-1.02-.31-1.17-.02-.28.06-.53.08-.79.02-.27.08-.52.56-1.39.06-.12.11-.23.17-.32.22-.32.48-.67.54-.73.06-.06.12-.11.19-.15.07-.04.13-.07.2-.07.06 0 .13-.01.18-.01.06 0 .11 0 .17.01s.11.01.15.01c.04.01.09.01.13.01.04 0 .09.01.13.01h.04c.04 0 .09.01.13.01z"/></svg>
+                                <span>Chat on WhatsApp</span>
+                            </a>
+                        </div>
+                        
+                        <div>
+                            <h3 class="text-2xl font-semibold mb-3">Scan to Chat</h3>
+                            <!-- Placeholder QR Code - Replace 'qr-code.png' with your actual file -->
+                            <img src="https://placehold.co/200x200/FDF1E8/BE7D5D?text=WhatsApp+QR" alt="WhatsApp QR Code" class="rounded-lg w-48 h-48 border-4 border-white">
+                        </div>
+                    </div>
+                    
+                    <!-- Right Column: Inquiry Form -->
+                    <div class="bg-black bg-opacity-20 p-6 sm:p-8 rounded-lg shadow-2xl">
+                        
+                        <!-- Form Message Area -->
+                        <div id="form-message" class="mb-4"></div>
+                        
+                        <form id="inquiry-form" class="space-y-4">
+                            <!-- Name (Required) -->
+                            <div>
+                                <label for="name" class="block text-sm font-medium text-gray-100 mb-1">Name <span class="text-brand-lightest">*</span></label>
+                                <input type="text" id="name" name="name" class="form-input" placeholder="Your Full Name" required>
+                            </div>
+                            
+                            <!-- Phone (Required) -->
+                            <div>
+                                <label for="phone" class="block text-sm font-medium text-gray-100 mb-1">Phone Number <span class="text-brand-lightest">*</span></label>
+                                <input type="tel" id="phone" name="phone" class="form-input" placeholder="Your Phone Number" required>
+                            </div>
+                            
+                            <!-- Email (Required) -->
+                            <div>
+                                <label for="email" class="block text-sm font-medium text-gray-100 mb-1">Email <span class="text-brand-lightest">*</span></label>
+                                <input type="email" id="email" name="email" class="form-input" placeholder="your.email@example.com" required>
+                            </div>
+                            
+                            <!-- Type of Event (Dropdown) -->
+                            <div>
+                                <label for="event_type" class="block text-sm font-medium text-gray-100 mb-1">Type of Event</label>
+                                <select id="event_type" name="event_type" class="form-select">
+                                    <option value="Not specified" selected disabled>Select an event type...</option>
+                                    <option value="Wedding">Wedding</option>
+                                    <option value="Trousseau">Trousseau</option>
+                                    <option value="Mehandi/Sangeet">Mehandi / Sangeet</option>
+                                    <option value="Engagement/Cocktail">Engagement / Cocktail</option>
+                                    <option value="Baby Shower">Baby Shower</option>
+                                    <option value="Birth Announcement">Birth Announcement</option>
+                                    <option value="Corporate">Corporate Gifting</option>
+                                    <option value="Festive">Festive Gifting</option>
+                                    <option value="Other">Other Milestone</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Estimated Quantity -->
+                            <div>
+                                <label for="quantity" class="block text-sm font-medium text-gray-100 mb-1">Estimated Quantity</label>
+                                <input type="text" id="quantity" name="quantity" class="form-input" placeholder="e.g., 100-150">
+                            </div>
+                            
+                            <!-- Message (Textarea) -->
+                            <div>
+                                <label for="message" class="block text-sm font-medium text-gray-100 mb-1">Your Vision / Message</label>
+                                <textarea id="message" name="message" rows="4" class="form-textarea" placeholder="Tell us a bit about your event and what you're looking for..."></textarea>
+                            </div>
+                            
+                            <!-- Submit Button -->
+                            <div>
+                                <button type="submit"
+                                        class="w-full bg-white text-brand-primary px-8 py-3 rounded-md text-lg font-medium hover:bg-brand-light-bg transition-colors shadow-lg disabled:opacity-50 disabled:cursor-wait">
+                                    Submit Inquiry
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    
+                </div>
+            </div>
+        </section>
+        <!-- END FR-1.8 -->
+
+    </main>
+
+    <!-- FR-1.9: FOOTER SECTION -->
+    <footer class="bg-gray-900 text-gray-400 py-16">
+        <div class="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center md:text-left">
+                <!-- Column 1: Logo & Tagline -->
+                <div>
+                    <h3 class="text-2xl font-bold text-white mb-2">Phuloo Phalo</h3>
+                    <p class="text-lg mb-4">"Wrapping your Love with Ours"</p>
+                    <p class="text-xs">
+                        Minimum order quantity may apply on certain items. 
+                        <br>All services are bespoke and priced on consultation.
+                    </p>
+                </div>
+                
+                <!-- Column 2: Quick Links -->
+                <div>
+                    <h4 class="text-lg font-semibold text-white mb-3">Quick Links</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#services" class="hover:text-white">Services</a></li>
+                        <li><a href="#gallery" class="hover:text-white">Gallery</a></li>
+                        <li><a href="#story" class="hover:text-white">Our Story</a></li>
+                        <li><a href="#contact" class="hover:text-white">Inquire Now</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Column 3: Social & Contact -->
+                <div>
+                    <h4 class="text-lg font-semibold text-white mb-3">Get in Touch</h4>
+                    <!-- Social Media Icons -->
+                    <div class="flex justify-center md:justify-start space-x-4 mb-4">
+                        <a href="#" aria-label="Instagram" class="hover:text-white">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.07 1.646.07 4.85s-.012 3.584-.07 4.85c-.148 3.227-1.667 4.771-4.919 4.919-1.266.058-1.646.07-4.85.07s-3.584-.012-4.85-.07c-3.252-.148-4.771-1.691-4.919-4.919-.058-1.265-.07-1.646-.07-4.85s.012-3.584.07-4.85C2.44 3.856 3.959 2.313 7.15 2.163c1.266-.058 1.646-.07 4.85-.07zm0-2.163C8.74 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.74 0 12s.014 3.667.072 4.947c.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.74 24 12 24s3.667-.014 4.947-.072c4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.687.073-4.947s-.014-3.667-.072-4.947C21.727 2.69 19.302.274 14.947.072 13.667.014 13.26 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.88 1.44 1.44 0 000-2.88z"/></svg>
+                        </a>
+                        <a href="#" aria-label="Facebook" class="hover:text-white">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M22.675 0h-21.35C.59 0 0 .59 0 1.325v21.35C0 23.41.59 24 1.325 24H12.82v-9.29h-3.128v-3.622h3.128V8.413c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12V24h6.116c.735 0 1.325-.59 1.325-1.325V1.325C24 .59 23.41 0 22.675 0z"/></svg>
+                        </a>
+                        <a href="https://wa.me/918146322218" target="_blank" aria-label="WhatsApp" class="hover:text-white">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12.04 2.01A10.02 10.02 0 002.02 12.03c0 3.2 1.5 6.02 3.82 7.82l-1.34 4.88 4.99-1.32a10.03 10.03 0 007.55 3.59h.01c5.51 0 9.98-4.47 9.98-9.98S17.55 2.01 12.04 2.01zM10.15 7.4c.15-.22.31-.23.46-.23.14 0 .28.01.4.01.17 0 .38.15.58.46l.16.28c.11.19.19.41.28.61.12.25.24.53.24.53s.06.13.09.24c.03.1.06.22.06.22s.01.07.03.17c.01.09.03.2.03.2s.01.12.01.12c0 .04.01.09.01.13 0 .04.01.08.01.08s.01.04.01.04c-.01.35-.09.68-.23.97-.13.29-.33.56-.58.8-.25.24-.53.45-.85.61-.31.16-1.12.5-1.38.56-.26.06-.51.1-.79.08-.28-.02-.75-.13-1.18-.31-.42-.18-1.03-.49-1.56-.89-.53-.4-1.06-.9-1.48-1.48-.42-.58-.73-1.25-.89-1.56-.18-.43-.29-1.02-.31-1.17-.02-.28.06-.53.08-.79.02-.27.08-.52.56-1.39.06-.12.11-.23.17-.32.22-.32.48-.67.54-.73.06-.06.12-.11.19-.15.07-.04.13-.07.2-.07.06 0 .13-.01.18-.01.06 0 .11 0 .17.01s.11.01.15.01c.04.01.09.01.13.01.04 0 .09.01.13.01h.04c.04 0 .09.01.13.01z"/></svg>
+                        </a>
+                    </div>
+                    <p><strong>Phone:</strong> +91 81463 22218</p>
+                    <p><strong>Email:</strong> ekknna@phuloophalo.com</p>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-12 pt-8 text-center text-sm">
+                <p>&copy; 2025 Phuloo Phalo. All Rights Reserved. Designed with &hearts;.</p>
+            </div>
+        </div>
+    </footer>
+
+
+    <!-- JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const navbar = document.getElementById('navbar');
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+
+            // Get logo elements
+            const logoWhite = document.getElementById('logo-white');
+            const logoColor = document.getElementById('logo-color');
+
+            // 1. Sticky Header Logic
+            function handleScroll() {
+                if (window.scrollY > 50) {
+                    navbar.classList.add('navbar-scrolled', 'text-gray-800');
+                    navbar.classList.remove('text-white');
+                    // Show color logo, hide white logo
+                    if(logoWhite) logoWhite.classList.add('hidden');
+                    if(logoColor) logoColor.classList.remove('hidden');
+                } else {
+                    navbar.classList.remove('navbar-scrolled', 'text-gray-800');
+                    navbar.classList.add('text-white');
+                    // Show white logo, hide color logo
+                    if(logoWhite) logoWhite.classList.remove('hidden');
+                    if(logoColor) logoColor.classList.add('hidden');
+                }
+            }
+
+            // 2. Mobile Menu Toggle
+            mobileMenuBtn.addEventListener('click', function() {
+                mobileMenu.classList.toggle('hidden');
+            });
+            
+            // 3. Close mobile menu when a link is clicked
+            const mobileLinks = mobileMenu.getElementsByTagName('a');
+            for (let link of mobileLinks) {
+                link.addEventListener('click', function() {
+                    mobileMenu.classList.add('hidden');
+                });
+            }
+
+            // 4. Smooth scroll for all anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    
+                    const targetId = this.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+                    
+                    if (targetElement) {
+                        // We use a custom scroll function for wider compatibility
+                        // and to account for the sticky header height
+                        
+                        let headerHeight = 0;
+                        // Only account for header height if it's not the home section
+                        if (targetId !== '#home') {
+                             headerHeight = navbar.offsetHeight;
+                        }
+
+                        const targetPosition = targetElement.getBoundingClientRect().top + window.scrollY - headerHeight;
+
+                        window.scrollTo({
+                            top: targetPosition,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+
+            // --- Step 6: Gallery Filter Logic ---
+            const filterButtons = document.querySelectorAll('#gallery-filters .filter-btn');
+            const galleryItems = document.querySelectorAll('#gallery-grid .gallery-item');
+
+            if (filterButtons.length > 0) {
+                filterButtons.forEach(button => {
+                    button.addEventListener('click', function() {
+                        const filter = this.getAttribute('data-filter');
+                        
+                        // Update active button
+                        filterButtons.forEach(btn => btn.classList.remove('active'));
+                        this.classList.add('active');
+                        
+                        // Filter gallery items
+                        galleryItems.forEach(item => {
+                            const itemCategory = item.getAttribute('data-category');
+                            
+                            if (filter === 'all' || itemCategory === filter) {
+                                // Show item
+                                item.classList.remove('hidden');
+                                // We use a timeout to remove display:none after 
+                                // the 'hidden' class (with opacity) is removed,
+                                // allowing the fade-in transition.
+                                setTimeout(() => {
+                                    if (!item.classList.contains('hidden')) { // Check again in case user clicked fast
+                                        item.style.display = 'block';
+                                    }
+                                }, 50); // Small delay
+                            } else {
+                                // Hide item
+                                item.classList.add('hidden');
+                                // After transition, set display:none
+                                setTimeout(() => {
+                                    if (item.classList.contains('hidden')) { // Check again
+                                        item.style.display = 'none';
+                                    }
+                                }, 300); // Must match transition duration
+                            }
+                        });
+                    });
+                });
+
+                // Initial setup to hide/show items correctly on load
+                const initialActiveFilter = document.querySelector('#gallery-filters .filter-btn.active');
+                if (initialActiveFilter && initialActiveFilter.getAttribute('data-filter') !== 'all') {
+                    // Trigger a click to apply the initial filter
+                    initialActiveFilter.click();
+                } else {
+                    // On 'all', ensure all items are visible
+                    galleryItems.forEach(item => {
+                        item.style.display = 'block';
+                        item.classList.remove('hidden');
+                    });
+                }
+            }
+            // --- End Step 6 Logic ---
+
+            // --- Step 7: AJAX Contact Form Logic ---
+            const inquiryForm = document.getElementById('inquiry-form');
+            const formMessage = document.getElementById('form-message');
+            
+            if (inquiryForm) {
+                const submitBtn = inquiryForm.querySelector('button[type="submit"]');
+
+                inquiryForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    // Disable button and show loading text
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'Submitting...';
+                    
+                    // Clear previous messages
+                    formMessage.textContent = '';
+                    formMessage.className = '';
+
+                    // Basic client-side validation (as per PRD FR-1.8)
+                    const name = inquiryForm.querySelector('#name').value;
+                    const phone = inquiryForm.querySelector('#phone').value;
+                    const email = inquiryForm.querySelector('#email').value;
+
+                    if (name.trim() === '' || phone.trim() === '' || email.trim() === '') {
+                        formMessage.textContent = 'Please fill out all required fields (*).';
+                        formMessage.className = 'p-4 rounded-md bg-red-800 bg-opacity-70 text-red-200';
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = 'Submit Inquiry';
+                        return; // Stop submission
+                    }
+
+                    // Create FormData object to send
+                    const formData = new FormData(inquiryForm);
+
+                    // Send data using Fetch API (as per PRD FR-1.8)
+                    fetch('form-handler.php', {
+                        method: 'POST',
+                        body: formData
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'success') {
+                            // Success: Replace form with message (as per PRD FR-1.8)
+                            inquiryForm.style.display = 'none';
+                            formMessage.textContent = data.message;
+                            formMessage.className = 'p-6 rounded-md bg-green-800 bg-opacity-70 text-green-200 text-lg text-center';
+                        } else {
+                            // Error: Show error message
+                            formMessage.textContent = data.message;
+                            formMessage.className = 'p-4 rounded-md bg-red-800 bg-opacity-70 text-red-200';
+                            submitBtn.disabled = false;
+                            submitBtn.textContent = 'Submit Inquiry';
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Fetch Error:', error);
+                        formMessage.textContent = 'An unexpected error occurred. Please try again.';
+                        formMessage.className = 'p-4 rounded-md bg-red-800 bg-opacity-70 text-red-200';
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = 'Submit Inquiry';
+                    });
+                });
+            }
+            // --- End Step 7 Logic ---
+
+
+            // Initial check on load for header
+            handleScroll();
+            // Listen for scroll events
+            window.addEventListener('scroll', handleScroll);
+        });
+    </script>
+
+</body>
+</html>
